@@ -7,6 +7,8 @@ name = "auto-order-factory"
 version = "0.1.0"
 description = "One-Order-One-Sandbox automated order factory MVP"
 requires-python = ">=3.11"
+license = {text = "AGPL-3.0-or-later"}
+authors = [{name = "yangdw2024"}]
 dependencies = [
     "fastapi>=0.111",
     "uvicorn>=0.30",

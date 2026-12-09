@@ -19,6 +19,8 @@ os.environ.setdefault("DOUDIAN_APP_KEY", "redteam-dy-key")
 os.environ.setdefault("DOUDIAN_APP_SECRET", "redteam-dy-secret")
 os.environ.setdefault("XIANYU_BRIDGE_SECRET", "redteam-xy-secret")
 os.environ.setdefault("ADMIN_API_TOKEN", "redteam-admin-token")
+os.environ.setdefault("STRIPE_WEBHOOK_SECRET", "redteam-stripe-secret")
+os.environ.setdefault("LEMONSQUEEZY_WEBHOOK_SECRET", "redteam-lemonsqueezy-secret")
 
 from control_plane import admin as admin_mod
 from control_plane import db as db_mod

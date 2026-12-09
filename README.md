@@ -96,3 +96,13 @@ See [`docs/GITHUB_CI_GUIDE.md`](docs/GITHUB_CI_GUIDE.md) or preview the pre-push
 ```bash
 python scripts/publish_github.py --repo SealKiln --visibility private --watch-ci --dry-run
 ```
+
+## Global & Overseas Commerce Adapters
+
+- **Stripe Checkout / Payment Links** (`POST /webhooks/stripe/event`): Official `Stripe-Signature` (`t=...,v1=...` HMAC-SHA256 + ±300s replay protection) handling `checkout.session.completed` (`paid`) and `charge.refunded` (instant delivery revocation).
+- **Lemon Squeezy (Merchant of Record)** (`POST /webhooks/lemonsqueezy/event`): Official `X-Signature` HMAC-SHA256 handling `order_created` (`paid`) and `order_refunded` — handles global VAT/sales tax for solo developers selling worldwide.
+
+## License (Open-Core Dual Licensing)
+
+- **Open-Source Core**: Licensed under the [GNU AGPL-3.0-or-later](LICENSE) (free for personal use, research, self-hosting, and open-source contributors; modified network-service deployments must disclose source under AGPLv3).
+- **Commercial / Closed-Source Extensions**: See [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) for commercial white-label licensing and closed-source vertical SKU recipe packs (`SealKiln-Pro`).
