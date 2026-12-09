@@ -1,0 +1,61 @@
+# Auto Order Factory MVP
+
+One-Order-One-Sandbox automated order intake, isolated production, hard QA, and one-time secure delivery gateway.
+
+## Architecture
+
+- **Adapters (`control_plane/adapters/`)**: Normalizes self-hosted Web webhooks (`/webhooks/web/order`, `/intake`), Douyin/Feige official push (`/webhooks/douyin/push`), and Xianyu bridge (`/webhooks/xianyu/event`) with HMAC/MD5 signature verification and replay protection.
+- **State Machine & Budget Proxy (`control_plane/`)**: SQLite WAL database with optimistic CAS locking (`db.py`), host-side LLM budget proxy with model allowlist and per-order `asyncio.Lock` anti-TOCTOU circuit breaker (`llm_proxy.py`), and dual-backend worker (`worker.py`: hardened Docker container when available, clean-env `python -I` subprocess fallback locally).
+- **Sandbox Recipes (`sandbox/`)**: Read-only non-root container + two high-margin deterministic SKUs: `doc_format_gbt` (GB/T 7714-2015 `.docx`/`.txt`) and `pdf_to_excel` (PDF/complex-text extraction, deduplication, Excel/CSV formula-injection neutralization, styled multi-sheet `.xlsx` + UTF-8-SIG `.csv` + watermarked PNG preview).
+- **Secure Delivery Gateway (`delivery_gateway/`)**: Two-stage delivery (Stage 1 watermarked preview -> Stage 2 confirmation unlock -> atomic quota decrement + SHA-256 audit log).
+
+- **Shop-Owner Admin Console (`control_plane/admin.py`, `/admin`)**: Auth-protected (HTTP Basic / `X-Admin-Token` / `Bearer`) HTML dashboard & JSON API (`/admin/api/orders`) for viewing all orders, LLM cost ledger, watermarked previews, one-click approve/unlock, one-click revoke/refund, and retrying `ESCALATED` orders with optional budget top-up. Blocked on public edge by Caddy (`403`); access over localhost or Tailscale.
+
+- **Xianyu Local Bridge (`bridges/xianyu_local_bridge.py`)**: Human-cadence rate limiter (jitter, typing delay, minute/hour quotas, quiet hours), persistent SQLite dedup cache, anti-risk circuit breaker (captcha/429/consecutive errors), outbound URL/diversion sanitizer, HMAC-signed webhook push (`/webhooks/xianyu/event`), and two-stage PNG voucher card delivery.
+
+## Quick Start
+
+```bash
+# 1. Run full security red-team & E2E verification suite
+pytest -v
+
+# 2. Run live end-to-end demo (paid -> sandbox -> QA -> preview -> unlock -> download)
+python scripts/demo_e2e.py
+
+# 3. Start local 4-process stack (proxy :8081, gateway :8082, webhooks/intake :8083, worker)
+python scripts/run_local_stack.py
+```
+
+## Local Stack with Optional Xianyu Bridge
+
+```bash
+python scripts/run_local_stack.py --with-xianyu-bridge
+# Inspect launch commands without spawning processes:
+python scripts/run_local_stack.py --dry-run --with-xianyu-bridge
+```
+
+## Linux VPS One-Click Deployment & Pre-Flight Audit (Docker + Caddy)
+
+```bash
+# 1. Generate strong random secrets (chmod 600) and run secret/Caddy audit
+python scripts/preflight_check.py --init-env --mode prod
+python scripts/preflight_check.py --mode prod
+
+# 2. One-click Linux VPS deployment (creates internal no-egress Docker network,
+#    builds sandbox-runner:v1, validates Caddyfile, runs 9-point Docker red-team
+#    probe + pytest, and installs systemd services with LLM proxy bound only to
+#    the internal bridge gateway IP)
+sudo bash deploy/deploy_vps.sh --domain deliver.your-real-domain.com --init-env
+# Add --with-xianyu-bridge to also enable aof-xianyu-bridge.service
+```
+
+## Packaging a Clean VPS Release Tarball
+
+```bash
+# Build clean tar.gz + .sha256 in dist/ (excludes runtime/, .env, __pycache__, .pytest_cache, .git)
+python scripts/package_vps_release.py --list
+
+# Upload to Linux VPS, verify checksum, extract, and deploy:
+# scp dist/auto-order-factory-vps-*.tar.gz dist/auto-order-factory-vps-*.sha256 root@<VPS_IP>:/opt/
+# ssh root@<VPS_IP> "cd /opt && sha256sum -c auto-order-factory-vps-*.sha256 && tar -xzf auto-order-factory-vps-*.tar.gz"
+```

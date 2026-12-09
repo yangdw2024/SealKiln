@@ -1,0 +1,19 @@
+networks:
+  sandbox_internal:
+    name: sandbox_internal
+    driver: bridge
+    internal: true
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    network_mode: host
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,47 @@
+deliver.yourdomain.com {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
+        -Server
+    }
+
+    # Block both /internal/* and /admin* on public edge; access /admin via localhost or Tailscale
+    @internal path /internal/* /admin*
+    respond @internal 403
+
+    handle /d/* {
+        request_body {
+            max_size 16KB
+        }
+        reverse_proxy 127.0.0.1:8082 {
+            header_up X-Real-IP {remote_host}
+        }
+    }
+
+    handle /webhooks/* {
+        request_body {
+            max_size 256KB
+        }
+        reverse_proxy 127.0.0.1:8083 {
+            header_up X-Real-IP {remote_host}
+        }
+    }
+
+    handle /intake* {
+        request_body {
+            max_size 5MB
+        }
+        reverse_proxy 127.0.0.1:8083 {
+            header_up X-Real-IP {remote_host}
+        }
+    }
+
+    handle {
+        respond 404
+    }
+}
