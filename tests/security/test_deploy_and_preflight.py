@@ -127,6 +127,23 @@ def test_deploy_vps_script_lf_hardening_and_bash_syntax():
     if bash_bin:
         proc = subprocess.run([bash_bin, '-n', str(script)], capture_output=True, text=True, timeout=15)
         assert proc.returncode == 0, proc.stderr
+    # Also validate GitHub Actions CI workflow YAML, zero-skipped gate, and Docker hardening steps
+    import yaml
+    ci_file = ROOT / '.github' / 'workflows' / 'ci.yml'
+    ci_raw = ci_file.read_text(encoding='utf-8')
+    assert b'\r\n' not in ci_file.read_bytes(), 'ci.yml must use Unix LF line endings'
+    ci_doc = yaml.safe_load(ci_raw)
+    job = ci_doc['jobs']['redteam-and-deploy-qa']
+    assert job['runs-on'] == 'ubuntu-latest'
+    assert job['env']['SANDBOX_IMAGE'] == 'sandbox-runner:v1'
+    assert job['env']['SANDBOX_NETWORK'] == 'sandbox_internal'
+    for req_tok in ('docker build', '--internal', '--run-docker-probe', 'assert skipped == 0', 'assert total >= 35'):
+        assert req_tok in ci_raw, f'Missing CI token: {req_tok}'
+    if bash_bin:
+        for step in job['steps']:
+            if 'run' in step:
+                sp = subprocess.run([bash_bin, '-n'], input=step['run'], text=True, capture_output=True, timeout=15)
+                assert sp.returncode == 0, (step.get('name'), sp.stderr)
 
 
 def test_run_local_stack_optional_xianyu_bridge_and_dry_run(monkeypatch):

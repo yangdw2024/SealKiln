@@ -10,7 +10,7 @@ RUN pip install --no-cache-dir pillow python-docx httpx openpyxl pdfplumber pypd
 
 COPY delivery_gateway/watermark.py /app/delivery_gateway/watermark.py
 COPY sandbox/ /app/sandbox/
-RUN touch /app/delivery_gateway/__init__.py && chmod -R a-w /app
+RUN touch /app/delivery_gateway/__init__.py && chmod -R a+rX,a-w /app
 
 USER 65534:65534
 ENTRYPOINT ["python", "-I", "/app/sandbox/entrypoint.py"]

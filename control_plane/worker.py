@@ -91,8 +91,16 @@ def run_sandbox_container(order_id: str, sku_code: str) -> tuple[int, str]:
     order_token = mint_order_token(order_id, ttl_seconds=SANDBOX_TIMEOUT_SECONDS + 30)
     backend = resolve_sandbox_backend()
     if backend == "docker":
+        try:
+            os.chmod(in_dir, 0o755)
+            for f in in_dir.iterdir():
+                if f.is_file():
+                    os.chmod(f, 0o644)
+            os.chmod(out_dir, 0o777)
+        except OSError:
+            pass
         container_name = f"sandbox_{order_id}"
-        cmd = ["docker", "run", "--rm", "--name", container_name, "--network", SANDBOX_NETWORK, "--read-only", "--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--pids-limit", "64", "--memory", "512m", "--memory-swap", "512m", "--cpus", "1.0", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m", "-v", f"{in_dir}:/work/input:ro", "-v", f"{out_dir}:/work/output:rw", "-e", f"ORDER_ID={order_id}", "-e", f"SKU_CODE={sku_code}", "-e", f"OPENAI_BASE_URL={HOST_PROXY_URL}", "-e", f"OPENAI_API_KEY={order_token}", SANDBOX_IMAGE]
+        cmd = ["docker", "run", "--rm", "--name", container_name, "--network", SANDBOX_NETWORK, "--read-only", "--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--pids-limit", "64", "--memory", "512m", "--memory-swap", "512m", "--cpus", "1.0", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m", "-v", f"{in_dir.resolve()}:/work/input:ro", "-v", f"{out_dir.resolve()}:/work/output:rw", "-e", f"ORDER_ID={order_id}", "-e", f"SKU_CODE={sku_code}", "-e", f"OPENAI_BASE_URL={HOST_PROXY_URL}", "-e", f"OPENAI_API_KEY={order_token}", SANDBOX_IMAGE]
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=SANDBOX_TIMEOUT_SECONDS)
             return proc.returncode, (proc.stderr or proc.stdout)[-2000:]
