@@ -101,6 +101,7 @@ python scripts/publish_github.py --repo SealKiln --visibility private --watch-ci
 
 - **Stripe Checkout / Payment Links** (`POST /webhooks/stripe/event`): Official `Stripe-Signature` (`t=...,v1=...` HMAC-SHA256 + ±300s replay protection) handling `checkout.session.completed` (`paid`) and `charge.refunded` (instant delivery revocation).
 - **Lemon Squeezy (Merchant of Record)** (`POST /webhooks/lemonsqueezy/event`): Official `X-Signature` HMAC-SHA256 handling `order_created` (`paid`) and `order_refunded` — handles global VAT/sales tax for solo developers selling worldwide.
+- **Afdian / 爱发电 (Domestic Solo Creator Commerce)** (`POST /webhooks/afdian/event`): Dual-layer anti-forgery verification (`AFDIAN_WEBHOOK_TOKEN` constant-time check + authoritative `/api/open/query-order` MD5-signed cross-check on `status=2`, `plan_id`, `user_id`, and `total_amount`), dynamic SKU routing via `AFDIAN_SKU_MAP_JSON`, automatic shipping-PII stripping, and official `/api/open/send-msg` buyer notice helper.
 
 ## License (Open-Core Dual Licensing)
 

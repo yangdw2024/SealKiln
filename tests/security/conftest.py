@@ -21,6 +21,9 @@ os.environ.setdefault("XIANYU_BRIDGE_SECRET", "redteam-xy-secret")
 os.environ.setdefault("ADMIN_API_TOKEN", "redteam-admin-token")
 os.environ.setdefault("STRIPE_WEBHOOK_SECRET", "redteam-stripe-secret")
 os.environ.setdefault("LEMONSQUEEZY_WEBHOOK_SECRET", "redteam-lemonsqueezy-secret")
+os.environ.setdefault("AFDIAN_USER_ID", "redteam_afdian_uid")
+os.environ.setdefault("AFDIAN_API_TOKEN", "redteam-afdian-api-token")
+os.environ.setdefault("AFDIAN_WEBHOOK_TOKEN", "redteam-afdian-webhook-token")
 
 from control_plane import admin as admin_mod
 from control_plane import db as db_mod
