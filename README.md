@@ -77,3 +77,7 @@ python scripts/run_local_stack.py --dry-run --with-xianyu-cdp --cdp-port 9222
 # (Optional) Run the passive CDP collector standalone (exits with code 2 on 429/captcha)
 python -m bridges.xianyu_cdp_collector --cdp-port 9222
 ```
+
+## Operations & Launch Runbook
+
+See [`docs/LAUNCH_RUNBOOK.md`](docs/LAUNCH_RUNBOOK.md) for Linux VPS UFW firewall + Tailscale `/admin` setup, Douyin/Feige callback onboarding, Xianyu anti-risk tuning, and `ESCALATED` order takeover SOPs.
