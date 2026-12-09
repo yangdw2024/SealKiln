@@ -69,9 +69,11 @@ Capture new paid/confirmed Xianyu orders passively from a local Chrome debugging
 # Windows example:
 # chrome.exe --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --user-data-dir=C:\tmp\xianyu_cdp_profile
 
-# 2. Start local stack with Xianyu bridge enabled
-python scripts/run_local_stack.py --with-xianyu-bridge
+# 2. One-command launch: control plane + gateway + worker + Xianyu bridge + passive CDP collector
+python scripts/run_local_stack.py --with-xianyu-cdp --cdp-port 9222
+# Or preview exact commands without starting processes:
+python scripts/run_local_stack.py --dry-run --with-xianyu-cdp --cdp-port 9222
 
-# 3. Start passive CDP order collector (auto-halts with exit code 2 on 429/captcha)
+# (Optional) Run the passive CDP collector standalone (exits with code 2 on 429/captcha)
 python -m bridges.xianyu_cdp_collector --cdp-port 9222
 ```

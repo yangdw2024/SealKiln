@@ -137,7 +137,7 @@ def test_deploy_vps_script_lf_hardening_and_bash_syntax():
     assert job['runs-on'] == 'ubuntu-latest'
     assert job['env']['SANDBOX_IMAGE'] == 'sandbox-runner:v1'
     assert job['env']['SANDBOX_NETWORK'] == 'sandbox_internal'
-    for req_tok in ('docker build', '--internal', '--run-docker-probe', 'assert skipped == 0', 'assert total >= 38'):
+    for req_tok in ('docker build', '--internal', '--run-docker-probe', 'assert skipped == 0', 'assert total >= 39'):
         assert req_tok in ci_raw, f'Missing CI token: {req_tok}'
     if bash_bin:
         for step in job['steps']:
@@ -211,3 +211,28 @@ def test_package_vps_release_excludes_runtime_secrets_and_caches(tmp_path: Path)
     (dirty / 'deploy' / 'deploy_vps.sh').write_bytes(b'#!/usr/bin/env bash\r\necho bad\r\n')
     with pytest.raises(ValueError, match='CRLF'):
         pkg.build_release_tarball(source_root=dirty, output_path=tmp_path / 'fail.tar.gz')
+
+
+def test_run_local_stack_with_xianyu_cdp_auto_enables_bridge_and_port(monkeypatch):
+    specs = local_stack.build_process_specs(with_xianyu_cdp=True, cdp_port=9333)
+    assert [n for n, _ in specs] == ['llm_proxy', 'delivery_gateway', 'webhook_server', 'worker', 'xianyu_bridge', 'xianyu_cdp']
+    cdp_cmd = specs[-1][1]
+    assert 'bridges.xianyu_cdp_collector' in cdp_cmd
+    assert '--cdp-host' in cdp_cmd and '127.0.0.1' in cdp_cmd
+    assert '--cdp-port' in cdp_cmd and '9333' in cdp_cmd
+
+    monkeypatch.delenv('ENABLE_XIANYU_BRIDGE', raising=False)
+    monkeypatch.delenv('ENABLE_XIANYU_CDP', raising=False)
+    monkeypatch.delenv('XIANYU_CDP_PORT', raising=False)
+    parsed = local_stack.parse_args(['--with-xianyu-cdp', '--cdp-port', '9333'])
+    assert parsed.with_xianyu_cdp is True and parsed.with_xianyu_bridge is True and parsed.cdp_port == 9333
+
+    monkeypatch.setenv('ENABLE_XIANYU_CDP', '1')
+    monkeypatch.setenv('XIANYU_CDP_PORT', '9444')
+    env_parsed = local_stack.parse_args([])
+    assert env_parsed.with_xianyu_cdp is True and env_parsed.with_xianyu_bridge is True and env_parsed.cdp_port == 9444
+
+    proc = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'run_local_stack.py'), '--dry-run', '--with-xianyu-cdp', '--cdp-port', '9333'], capture_output=True, text=True, timeout=15)
+    assert proc.returncode == 0, proc.stderr
+    assert '[xianyu_bridge]' in proc.stdout and 'bridges.xianyu_local_bridge' in proc.stdout
+    assert '[xianyu_cdp]' in proc.stdout and 'bridges.xianyu_cdp_collector --cdp-host 127.0.0.1 --cdp-port 9333' in proc.stdout
