@@ -26,3 +26,6 @@ dev = ["pytest>=8.0", "pyyaml>=6.0"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["control_plane*", "delivery_gateway*", "sandbox*", "bridges*", "scripts*"]
