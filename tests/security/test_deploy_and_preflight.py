@@ -137,7 +137,7 @@ def test_deploy_vps_script_lf_hardening_and_bash_syntax():
     assert job['runs-on'] == 'ubuntu-latest'
     assert job['env']['SANDBOX_IMAGE'] == 'sandbox-runner:v1'
     assert job['env']['SANDBOX_NETWORK'] == 'sandbox_internal'
-    for req_tok in ('docker build', '--internal', '--run-docker-probe', 'assert skipped == 0', 'assert total >= 39'):
+    for req_tok in ('docker build', '--internal', '--run-docker-probe', 'assert skipped == 0', 'assert total >= 41'):
         assert req_tok in ci_raw, f'Missing CI token: {req_tok}'
     if bash_bin:
         for step in job['steps']:

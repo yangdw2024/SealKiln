@@ -81,3 +81,10 @@ python -m bridges.xianyu_cdp_collector --cdp-port 9222
 ## Operations & Launch Runbook
 
 See [`docs/LAUNCH_RUNBOOK.md`](docs/LAUNCH_RUNBOOK.md) for Linux VPS UFW firewall + Tailscale `/admin` setup, Douyin/Feige callback onboarding, Xianyu anti-risk tuning, and `ESCALATED` order takeover SOPs.
+
+## Generating Xianyu / Douyin Listing Hero Images
+
+```bash
+# Renders real doc_format_gbt & pdf_to_excel outputs into 1200x1200 compliant PNG cards in runtime/listing_assets/
+python scripts/generate_listing_assets.py
+```
