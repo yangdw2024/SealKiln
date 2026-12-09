@@ -1,4 +1,4 @@
-# Auto Order Factory MVP
+# SealKiln
 
 One-Order-One-Sandbox automated order intake, isolated production, hard QA, and one-time secure delivery gateway.
 
@@ -87,4 +87,12 @@ See [`docs/LAUNCH_RUNBOOK.md`](docs/LAUNCH_RUNBOOK.md) for Linux VPS UFW firewal
 ```bash
 # Renders real doc_format_gbt & pdf_to_excel outputs into 1200x1200 compliant PNG cards in runtime/listing_assets/
 python scripts/generate_listing_assets.py
+```
+
+## GitHub Publishing & Ubuntu 41/41 CI
+
+See [`docs/GITHUB_CI_GUIDE.md`](docs/GITHUB_CI_GUIDE.md) or preview the pre-push audit with:
+
+```bash
+python scripts/publish_github.py --repo SealKiln --visibility private --watch-ci --dry-run
 ```

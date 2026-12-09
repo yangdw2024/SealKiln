@@ -144,6 +144,17 @@ def test_deploy_vps_script_lf_hardening_and_bash_syntax():
             if 'run' in step:
                 sp = subprocess.run([bash_bin, '-n'], input=step['run'], text=True, capture_output=True, timeout=15)
                 assert sp.returncode == 0, (step.get('name'), sp.stderr)
+    # Also validate GitHub publish helper defaults, remote URL formatting, and pre-push audit
+    from scripts import publish_github as pub
+    assert pub.DEFAULT_OWNER == 'yangdw2024'
+    assert pub.parse_args([]).visibility == 'private'
+    assert pub.build_remote_url('yangdw2024', 'demo', 'ssh') == 'git@github.com:yangdw2024/demo.git'
+    plan_gh = pub.build_publish_plan('yangdw2024', 'demo', visibility='private', use_gh=True, watch_ci=True)
+    assert plan_gh[0][:4] == ['gh', 'repo', 'create', 'yangdw2024/demo'] and '--private' in plan_gh[0]
+    assert any(c[:3] == ['gh', 'run', 'list'] for c in plan_gh)
+    repo_audit = pub.audit_repo_for_push(ROOT, expected_branch='', allow_dirty=True)
+    assert repo_audit['ok'] is True, repo_audit
+    assert (ROOT / 'docs' / 'GITHUB_CI_GUIDE.md').is_file()
 
 
 def test_run_local_stack_optional_xianyu_bridge_and_dry_run(monkeypatch):
