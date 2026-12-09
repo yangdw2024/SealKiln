@@ -59,3 +59,19 @@ python scripts/package_vps_release.py --list
 # scp dist/auto-order-factory-vps-*.tar.gz dist/auto-order-factory-vps-*.sha256 root@<VPS_IP>:/opt/
 # ssh root@<VPS_IP> "cd /opt && sha256sum -c auto-order-factory-vps-*.sha256 && tar -xzf auto-order-factory-vps-*.tar.gz"
 ```
+
+## Passive Local Chrome CDP Collector for Xianyu
+
+Capture new paid/confirmed Xianyu orders passively from a local Chrome debugging session (loopback `127.0.0.1` only, zero page injection, strips cookies/tokens/addresses and masks phone/ID/email/nick) into `runtime/xianyu_inbox.jsonl` for `bridges/xianyu_local_bridge.py`:
+
+```bash
+# 1. Start a dedicated Chrome profile with local-only CDP port 9222
+# Windows example:
+# chrome.exe --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --user-data-dir=C:\tmp\xianyu_cdp_profile
+
+# 2. Start local stack with Xianyu bridge enabled
+python scripts/run_local_stack.py --with-xianyu-bridge
+
+# 3. Start passive CDP order collector (auto-halts with exit code 2 on 429/captcha)
+python -m bridges.xianyu_cdp_collector --cdp-port 9222
+```
