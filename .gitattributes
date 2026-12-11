@@ -3,3 +3,4 @@
 *.png binary
 *.zip binary
 *.gz binary
+docs/** linguist-vendored
