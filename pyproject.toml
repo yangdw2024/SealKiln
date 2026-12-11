@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-order-factory"
-version = "0.1.0"
+version = "0.2.0"
 description = "One-Order-One-Sandbox automated order factory MVP"
 requires-python = ">=3.11"
 license = {text = "AGPL-3.0-or-later"}

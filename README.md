@@ -1,5 +1,7 @@
 # SealKiln
 
+[![Release](https://img.shields.io/github/v/release/yangdw2024/SealKiln?style=flat-square&color=2563eb&label=Release)](https://github.com/yangdw2024/SealKiln/releases) [![CI](https://img.shields.io/github/actions/workflow/status/yangdw2024/SealKiln/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/yangdw2024/SealKiln/actions/workflows/ci.yml) [![Website](https://img.shields.io/badge/Website-Live_Portal-2563eb?style=flat-square&logo=githubpages&logoColor=white)](https://yangdw2024.github.io/SealKiln/) [![License](https://img.shields.io/github/license/yangdw2024/SealKiln?style=flat-square)](LICENSE) [![Platform](https://img.shields.io/badge/platform-Windows_%7C_macOS_%7C_Linux-475569?style=flat-square)](https://yangdw2024.github.io/SealKiln/)
+
 One-Order-One-Sandbox automated order intake, isolated production, hard QA, and one-time secure delivery gateway.
 
 ## Architecture
@@ -107,3 +109,10 @@ python scripts/publish_github.py --repo SealKiln --visibility private --watch-ci
 
 - **Open-Source Core**: Licensed under the [GNU AGPL-3.0-or-later](LICENSE) (free for personal use, research, self-hosting, and open-source contributors; modified network-service deployments must disclose source under AGPLv3).
 - **Commercial / Closed-Source Extensions**: See [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) for commercial white-label licensing and closed-source vertical SKU recipe packs (`SealKiln-Pro`).
+
+---
+
+## Governance & Resources
+
+- **Interactive Website**: [https://yangdw2024.github.io/SealKiln/](https://yangdw2024.github.io/SealKiln/)
+- **Trust & Policies**: [Security Policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
